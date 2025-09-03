@@ -1,0 +1,180 @@
+---- Minecraft Crash Report ----
+// Daisy, daisy...
+
+Time: 2025-07-26 22:08:01
+Description: Ticking entity
+
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.get(Optional.java:143) ~[?:?] {}
+	at TRANSFORMER/asuka@1.0/org.trillum.asuka.EventListener.onAdvancementEarned(AIEventListener.java:28) ~[main/:?] {re:classloading}
+	at TRANSFORMER/asuka@1.0/org.trillum.asuka.__AIEventListener_onAdvancementEarned_AdvancementEarnEvent.invoke(.dynamic) ~[main/:?] {re:classloading,pl:eventbus:B}
+	at SECURE-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.ASMEventHandler.invoke(ASMEventHandler.java:48) ~[eventbus-6.2.8.jar!/:?] {}
+	at SECURE-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.post(EventBus.java:304) ~[eventbus-6.2.8.jar!/:?] {}
+	at SECURE-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.post(EventBus.java:290) ~[eventbus-6.2.8.jar!/:?] {}
+	at TRANSFORMER/forge@51.0.33/net.minecraftforge.event.ForgeEventFactory.post(ForgeEventFactory.java:228) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%231!/:?] {re:classloading}
+	at TRANSFORMER/forge@51.0.33/net.minecraftforge.event.ForgeEventFactory.onAdvancementEarned(ForgeEventFactory.java:843) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%231!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.PlayerAdvancements.award(PlayerAdvancements.java:184) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.advancements.CriterionTrigger$Listener.run(CriterionTrigger.java:21) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.advancements.critereon.SimpleCriterionTrigger.trigger(SimpleCriterionTrigger.java:71) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.advancements.critereon.PlayerTrigger.trigger(PlayerTrigger.java:22) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.level.ServerPlayer.tick(ServerPlayer.java:518) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.level.ServerLevel.tickNonPassenger(ServerLevel.java:753) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.world.level.Level.guardEntityTick(Level.java:573) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.level.ServerLevel.lambda$tick$2(ServerLevel.java:409) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.world.level.entity.EntityTickList.forEach(EntityTickList.java:54) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:389) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1021) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:911) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:109) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:701) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Server thread
+Suspected Mod: 
+	asuka client (asuka), Version: 1.0
+		at TRANSFORMER/asuka@1.0/org.trillum.asuka.EventListener.onAdvancementEarned(AIEventListener.java:28)
+Stacktrace:
+	at java.base/java.util.Optional.get(Optional.java:143) ~[?:?] {}
+	at TRANSFORMER/asuka@1.0/org.trillum.asuka.EventListener.onAdvancementEarned(AIEventListener.java:28) ~[main/:?] {re:classloading}
+	at TRANSFORMER/asuka@1.0/org.trillum.asuka.__AIEventListener_onAdvancementEarned_AdvancementEarnEvent.invoke(.dynamic) ~[main/:?] {re:classloading,pl:eventbus:B}
+	at SECURE-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.ASMEventHandler.invoke(ASMEventHandler.java:48) ~[eventbus-6.2.8.jar!/:?] {}
+	at SECURE-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.post(EventBus.java:304) ~[eventbus-6.2.8.jar!/:?] {}
+	at SECURE-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.post(EventBus.java:290) ~[eventbus-6.2.8.jar!/:?] {}
+	at TRANSFORMER/forge@51.0.33/net.minecraftforge.event.ForgeEventFactory.post(ForgeEventFactory.java:228) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%231!/:?] {re:classloading}
+	at TRANSFORMER/forge@51.0.33/net.minecraftforge.event.ForgeEventFactory.onAdvancementEarned(ForgeEventFactory.java:843) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%231!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.PlayerAdvancements.award(PlayerAdvancements.java:184) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.advancements.CriterionTrigger$Listener.run(CriterionTrigger.java:21) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.advancements.critereon.SimpleCriterionTrigger.trigger(SimpleCriterionTrigger.java:71) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.advancements.critereon.PlayerTrigger.trigger(PlayerTrigger.java:22) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.level.ServerPlayer.tick(ServerPlayer.java:518) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.level.ServerLevel.tickNonPassenger(ServerLevel.java:753) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.world.level.Level.guardEntityTick(Level.java:573) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.level.ServerLevel.lambda$tick$2(ServerLevel.java:409) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.world.level.entity.EntityTickList.forEach(EntityTickList.java:54) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+-- Entity being ticked --
+Details:
+	Entity Type: minecraft:player (net.minecraft.server.level.ServerPlayer)
+	Entity ID: 200
+	Entity Name: Dev
+	Entity's Exact location: -32.50, 72.00, 120.50
+	Entity's Block location: World: (-33,72,120), Section: (at 15,8,8 in -3,4,7; chunk contains blocks -48,-64,112 to -33,319,127), Region: (-1,0; contains chunks -32,0 to -1,31, blocks -512,-64,0 to -1,319,511)
+	Entity's Momentum: 0.00, 0.00, 0.00
+	Entity's Passengers: []
+	Entity's Vehicle: null
+Stacktrace:
+	at TRANSFORMER/minecraft@1.21/net.minecraft.world.level.Level.guardEntityTick(Level.java:573) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.level.ServerLevel.lambda$tick$2(ServerLevel.java:409) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.world.level.entity.EntityTickList.forEach(EntityTickList.java:54) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:389) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1021) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:911) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:109) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:701) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
+
+
+-- Affected level --
+Details:
+	All players: 1 total; [ServerPlayer['Dev'/200, l='ServerLevel[New World]', x=-32.50, y=72.00, z=120.50]]
+	Chunk stats: 897
+	Level dimension: minecraft:overworld
+	Level spawn location: World: (-32,72,128), Section: (at 0,8,0 in -2,4,8; chunk contains blocks -32,-64,128 to -17,319,143), Region: (-1,0; contains chunks -32,0 to -1,31, blocks -512,-64,0 to -1,319,511)
+	Level time: 5 game time, 5 day time
+	Level name: New World
+	Level game mode: Game mode: survival (ID 0). Hardcore: false. Commands: true
+	Level weather: Rain time: 21085 (now: false), thunder time: 170237 (now: false)
+	Known server brands: forge
+	Removed feature flags: 
+	Level was modded: true
+	Level storage version: 0x04ABD - Anvil
+	Loaded entity count: 6
+Stacktrace:
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.level.ServerLevel.fillReportDetails(ServerLevel.java:1697) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1024) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:911) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:109) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:701) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267) ~[forge-1.21-51.0.33_mapped_official_1.21.jar%230!/:?] {re:classloading,pl:accesstransformer:B}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
+
+
+-- System Details --
+Details:
+	Minecraft Version: 1.21
+	Minecraft Version ID: 1.21
+	Operating System: Windows 11 (amd64) version 10.0
+	Java Version: 21.0.6, Eclipse Adoptium
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode, sharing), Eclipse Adoptium
+	Memory: 143672016 bytes (137 MiB) / 981467136 bytes (936 MiB) up to 4280287232 bytes (4082 MiB)
+	CPUs: 12
+	Processor Vendor: AuthenticAMD
+	Processor Name: AMD Ryzen 5 3600 6-Core Processor              
+	Identifier: AuthenticAMD Family 23 Model 113 Stepping 0
+	Microarchitecture: Zen 2
+	Frequency (GHz): 3.59
+	Number of physical packages: 1
+	Number of physical CPUs: 6
+	Number of logical CPUs: 12
+	Graphics card #0 name: NVIDIA GeForce GTX 1660
+	Graphics card #0 vendor: NVIDIA
+	Graphics card #0 VRAM (MiB): 6144.00
+	Graphics card #0 deviceId: VideoController1
+	Graphics card #0 versionInfo: 32.0.15.7688
+	Memory slot #0 capacity (MiB): 8192.00
+	Memory slot #0 clockSpeed (GHz): 3.20
+	Memory slot #0 type: DDR4
+	Memory slot #1 capacity (MiB): 8192.00
+	Memory slot #1 clockSpeed (GHz): 3.20
+	Memory slot #1 type: DDR4
+	Virtual memory max (MiB): 31326.77
+	Virtual memory used (MiB): 25943.88
+	Swap memory total (MiB): 15000.00
+	Swap memory used (MiB): 713.99
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 10233.79, total: 476172.00
+	Space in storage for workdir (MiB): available: 10233.79, total: 476172.00
+	JVM Flags: 2 total; -XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump -XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump
+	Server Running: true
+	Player Count: 1 / 8; [ServerPlayer['Dev'/200, l='ServerLevel[New World]', x=-32.50, y=72.00, z=120.50]]
+	Active Data Packs: vanilla (incompatible), mod:asuka (incompatible), mod:forge (incompatible)
+	Available Data Packs: bundle, mod:asuka (incompatible), mod:forge (incompatible), trade_rebalance, vanilla (incompatible)
+	Enabled Feature Flags: minecraft:vanilla
+	World Generation: Stable
+	World Seed: 8376196996600333361
+	Type: Integrated Server (map_client.txt)
+	Is Modded: Definitely; Client brand changed to 'forge'; Server brand changed to 'forge'
+	Launched Version: MOD_DEV
+	ModLauncher: 10.2.1
+	ModLauncher launch target: forge_userdev_client
+	ModLauncher naming: mcp
+	ModLauncher services: 
+		/ slf4jfixer PLUGINSERVICE 
+		/ runtimedistcleaner PLUGINSERVICE 
+		/ runtime_enum_extender PLUGINSERVICE 
+		/ object_holder_definalize PLUGINSERVICE 
+		/ capability_token_subclass PLUGINSERVICE 
+		/ accesstransformer PLUGINSERVICE 
+		/ eventbus PLUGINSERVICE 
+		/ mixin PLUGINSERVICE 
+		/ fml TRANSFORMATIONSERVICE 
+		/ mixin TRANSFORMATIONSERVICE 
+	FML Language Providers: 
+		lowcodefml@51
+		minecraft@1.0
+		javafml@51.0.33
+	Mod List: 
+		                                                  |Minecraft                     |minecraft                     |1.21                |DONE      |Manifest: NOSIGNATURE
+		main                                              |asuka client                  |asuka                         |1.0                 |DONE      |Manifest: NOSIGNATURE
+		                                                  |Forge                         |forge                         |51.0.33             |DONE      |Manifest: NOSIGNATURE
+	Crash Report UUID: c33868fd-bca4-4221-aedf-e35c6eb596e7
+	FML: 0.0
+	Forge: net.minecraftforge:51.0.33

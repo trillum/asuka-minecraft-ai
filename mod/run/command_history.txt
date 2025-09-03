@@ -1,0 +1,19 @@
+/time set night
+/time set day
+/time set 23999
+/summon minecraft:zombie
+/kill @s
+/kill
+/kill @s
+/give @s minecraft:lava_bucket
+/give @s minecraft:bone 64
+/summon minecraft:wolf
+/kill @s
+/give @s minecraft:diamond
+/advancement grant @s only minecraft:adventure/fall_from_world_height
+/advancement grant @s only minecraft:ad
+/advancement grant @s only minecraft:adventure/spyglass_at_dragon
+/kill @a
+/kill @s
+/kill @a
+/kill
