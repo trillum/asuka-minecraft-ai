@@ -1,6 +1,11 @@
-Flask==3.1.2
-openai==1.104.2
+# Base Library
+# Flask==3.1.2
 pygame==2.6.1
 PyQt5==5.15.11
 python-dotenv==1.1.1
 Requests==2.32.5
+pydub==0.25.1
+
+# Modules Library
+openai==1.104.2
+ollama==0.6.2

@@ -1,26 +1,31 @@
 import json
+import time
+import os
 
-from modules.ai.llm import ollama, openai
-from modules.ai.tts import elevenlabs
+from dataclasses import dataclass, asdict
+from modules.types import BasePromptInfo, Settings
 
-settings_file = "settings.conf"
-config: dict[str, object] | None = None
+settings_file = "settings.json"
+config: Settings = None
 
-llm_mapping = {
-    "ollama": ollama,
-    "openai": openai
-}
-
-tts_mapping = {
-    "elevenlabs": elevenlabs,
-}
+def get_config() -> Settings:
+    return config
 
 def load_settings():
-    if config != None: # type: ignore
+    global config
+    if config != None:
         return
+    
+    if not os.path.exists(settings_file):
+        config = Settings()
+        save_settings()
+        return
+    
     with open(settings_file, "r", encoding="UTF-8") as f:
-        config = json.load(f)
+        data = json.load(f)
+        config = Settings(**data)
 
 def save_settings():
-    with open(settings_file, "r", encoding="UTF-8") as f:
-        data = json.dump(config, f)
+    with open(settings_file, "w", encoding="UTF-8") as f:
+        json.dump(asdict(config), f, indent=4)
+

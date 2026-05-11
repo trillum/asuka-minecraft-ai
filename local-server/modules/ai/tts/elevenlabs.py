@@ -4,14 +4,17 @@ import os
 import requests
 
 from modules.ai.tts import BaseTTS
+from modules.ai import AIType, register
 
 class ElevenlabsTTS(BaseTTS):
     def __init__(self):
         super().__init__()
-        self.ELEVENLABS_API_KEY = str(os.getenv("ELEVENLABS_API_KEY"))
-        self.VOICE_ID = "yj30vwTGJxSHezdAGsv9"
-
-
+        self.tts_config = self.tts_config.get("elevenlabs")
+        
+        self.API_KEY = self.tts_config("API_KEY")
+        self.VOICE_ID = self.tts_config("VOICE_ID") # "yj30vwTGJxSHezdAGsv9"
+        self.MODEL_ID = self.tts_config("MODEL_ID")
+        
     def generate_speech(self, text):
         url = f"https://api.elevenlabs.io/v1/text-to-speech/{self.VOICE_ID}"
         headers = {
@@ -20,7 +23,7 @@ class ElevenlabsTTS(BaseTTS):
         }
         payload = {
             "text": text,
-            "model_id": "eleven_turbo_v2",
+            "model_id": self.MODEL_ID,
             "voice_settings": {
                 "stability": 0.6,
                 "similarity_boost": 0.7
@@ -33,4 +36,10 @@ class ElevenlabsTTS(BaseTTS):
             return io.BytesIO(response.content)
         else:
             print("[TTS ERROR]", response.status_code, response.text)
-        return super().generate_speech()
+        return super().generate_speech(text)
+
+register(
+    "elevenlabs",
+    ElevenlabsTTS,
+    AIType.TTS
+)
