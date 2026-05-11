@@ -8,7 +8,7 @@ import requests
 import threading
 import io
 from collections import deque
-from asuka import CompanionWindow
+from asuka_ui import CompanionWindow
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtCore import Qt
 import sys
@@ -28,14 +28,6 @@ qapp = QApplication(sys.argv)
 window = CompanionWindow("assets\\idle.png")
 
 # === CONFIGURATION ===
-client = OpenAI(
-    api_key=os.getenv("OPENAI_APIKEY"),
-)
-
-ELEVENLABS_API_KEY = str(os.getenv("ELEVENLABS_API_KEY"))
-#VOICE_ID = "sWsBiVcjjowceAScTnu3"
-VOICE_ID = "yj30vwTGJxSHezdAGsv9"
-#VOICE_ID = "8Vb0jFaVo2ghVsHIMiJs"
 PORT = 5000
 PROCESSING = False
 
@@ -115,45 +107,18 @@ Respond as a sarcastic AI companion reacting to the player’s behavior:
 """
 
 # === AI + VOICE ===
-def query_openai(prompt):
-    response = client.chat.completions.create(
-        model="gpt-4.1-nano",
-        messages=[
-            {"role": "system", "content": "You are a witty, sassy, sarcastic AI companion observing a Minecraft player."},
-            {"role": "user", "content": prompt}
-        ],
-        max_tokens=15000,
-        temperature=0.8
-    )
-        
+def query_ai(prompt):
+    response = None
     return re.sub(r"[^a-zA-Z0-9\s\?',\.]", '', response.choices[0].message.content.strip())
 
 def speak_text(text):
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}"
-    headers = {
-        "xi-api-key": ELEVENLABS_API_KEY,
-        "Content-Type": "application/json"
-    }
-    payload = {
-        "text": text,
-        "model_id": "eleven_turbo_v2",
-        "voice_settings": {
-            "stability": 0.6,
-            "similarity_boost": 0.7
-        }
-    }
-
-    response = requests.post(url, json=payload, headers=headers)
-    if response.status_code == 200:
-        audio_data = io.BytesIO(response.content)
-        pygame.mixer.music.load(audio_data)
-        window.change_to_talking()  # Change image to talking state
-        pygame.mixer.music.play()
-        while pygame.mixer.music.get_busy():
-            time.sleep(0.1)
-        window.change_to_idle()  # Change back to idle state after speaking
-    else:
-        print("[TTS ERROR]", response.status_code, response.text)
+    audio_data = None
+    pygame.mixer.music.load(audio_data)
+    window.change_to_talking()  # Change image to talking state
+    pygame.mixer.music.play()
+    while pygame.mixer.music.get_busy():
+        time.sleep(0.1)
+    window.change_to_idle()  # Change back to idle state after speaking
 
 # === EVENT HANDLER ===
 @app.route("/event", methods=["POST"])
@@ -174,7 +139,7 @@ def process_ai_reaction(latest_event):
     PROCESSING = True
     prompt = construct_prompt(latest_event)
     print("[PROMPT]\n", prompt)
-    response = query_openai(prompt)
+    response = query_ai(prompt)
 
     if response.lower() == "blank":
         PROCESSING = False
@@ -184,23 +149,25 @@ def process_ai_reaction(latest_event):
     print("[AI RESPONSE]:", response)
     speak_text(response)
     PROCESSING = False
-    
+
 def run_flask():
     print(f"Starting AI Flask server on port {PORT}...")
     app.run(host="0.0.0.0", port=PORT)
-    
+
 def run_gui():
     sys.exit(qapp.exec_())
-    
+
 def handle_sigint(signal_received, frame):
     print("Exiting...")
     qapp.quit()  # gracefully close the Qt app
     sys.exit(0)
 
+def main():
+    pass
+
 # === START SERVER ===
-if __name__ == "__main__": 
+if __name__ == "__main__":
     signal.signal(signal.SIGINT, handle_sigint)
-    
     threading.Thread(target=run_flask, daemon=True).start()
-    
+    main()
     run_gui()  # Start the GUI event loop
