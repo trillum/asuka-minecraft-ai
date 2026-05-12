@@ -1,58 +1,19 @@
-#/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-pip install chatterbox-tts fastapi uvicorn
-uvicorn main:app --host 0.0.0.0 --port 8190
+FILE="chatterbox.py"
+URL="https://raw.githubusercontent.com/trillum/asuka-minecraft-ai/refs/heads/master/local-server/modules/ai/tts/remote-modules/chatterbox/chatterbox.py"
 
-cat <<EOF > file.txt
-import asyncio
+echo "Installing dependencies..."
+pip install --upgrade chatterbox-tts fastapi uvicorn
 
-from fastapi import FastAPI, Request
-from fastapi.responses import StreamingResponse
+if [ -f "$FILE" ]; then
+    echo "$FILE already exists. Skipping download."
+else
+    echo "Downloading $FILE..."
+    wget -O "$FILE" "$URL"
+    echo "Download complete."
+fi
 
-import io
-from pydantic import BaseModel
-import soundfile as sf
-
-from chatterbox.tts import ChatterboxTTS
-
-app = FastAPI()
-
-model = ChatterboxTTS.from_pretrained(device="cuda")
-
-model.generate("warmup")
-
-class TTSRequest(BaseModel):
-    text: str
-
-@app.get("/health")
-async def health():
-    return {"status": "ok"}
-
-@app.post("/tts")
-async def tts(req: TTSRequest):
-    
-    wav = model.generate(
-        req.text,
-        exaggeration=0.7,
-        temperature=0.8,
-        audio_prompt_path="input.mp3"
-    )
-
-    buffer = io.BytesIO()
-
-    sf.write(
-        buffer,
-        wav.squeeze().cpu().numpy(),
-        model.sample_rate,
-        format="WAV"
-    )
-
-    buffer.seek(0)
-
-    return StreamingResponse(
-        buffer,
-        media_type="audio/wav"
-    )
-EOF
-
-echo Installed at chatterbox.py
+echo "Starting FastAPI server..."
+uvicorn chatterbox:app --host 0.0.0.0 --port 8190
