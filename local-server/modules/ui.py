@@ -168,7 +168,16 @@ class SubtitleOverlay(QWidget):
             painter.setPen(Qt.NoPen)
             painter.setBrush(QColor(255, 240, 245))  # Misty rose - white with slight pink
             painter.drawPath(path)
-        
+            
+def get_qapp():
+    return qapp
+    
+def get_subtitles():
+    return subtitle
+
+def get_window():
+    return window
+    
 def run_gui():
     global window, qapp, subtitle
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)

@@ -15,7 +15,7 @@ def get_tts(service_name):
 # Import all LLM and TTS implementations at the END to trigger registration
 # This avoids circular import issues
 from modules.ai.llm import openai, ollama, mockai
-from modules.ai.tts import elevenlabs
+from modules.ai.tts import elevenlabs, chatterbox
 
 # def get_stt(service_name) -> BaseTTS:
 #     pass

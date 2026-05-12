@@ -1,5 +1,5 @@
 from rich import print
-# print("[LOADING] Remember, Asuka loves you!")
+print("[italic orange4][LOADING] Remember, Asuka loves you![/italic orange4]")
 
 import re
 import signal
@@ -10,7 +10,7 @@ import time
 from modules.server import set_ai_event_callback
 from modules.ai.llm import construct_prompt
 from modules.ai import get_llm, get_tts
-from modules.ui import run_gui, window, qapp, subtitle
+from modules.ui import run_gui, get_qapp, get_subtitles, get_window
 from modules.server import run_http_server
 from modules.settings import save_settings, load_settings, get_config
 from modules.audio import play_tts
@@ -35,12 +35,12 @@ def speak_text(text):
     if audio_data == None:
         return
 
-    subtitle.text = text
-    subtitle.show()
-    window.change_to_talking()
+    get_subtitles().text = text
+    get_subtitles().show()
+    get_window().change_to_talking()
     play_tts(audio_data)
-    subtitle.hide()
-    window.change_to_idle()
+    get_subtitles().hide()
+    get_window().change_to_idle()
 
 def process_ai_reaction(latest_event):
     global PROCESSING
@@ -48,7 +48,7 @@ def process_ai_reaction(latest_event):
         return  # Prevent concurrent processing
     PROCESSING = True
     prompt = construct_prompt(latest_event)
-    print("[PROMPT]\n", prompt)
+    #print("[PROMPT]\n", prompt)
     response = query_ai(prompt)
 
     if response == None or response.lower() == "blank":
@@ -56,7 +56,7 @@ def process_ai_reaction(latest_event):
         print("[AI] No response.")
         return
 
-    print("[AI RESPONSE]:", response)
+    print("[AI]:", response)
     speak_text(response)
     PROCESSING = False
 
@@ -64,9 +64,9 @@ def process_ai_reaction(latest_event):
 # === Main Program ===
 def handle_exit(signal_received, frame):
     print("[red]Exiting...[red]")
-    save_settings()
+    # save_settings()
     try:
-        qapp.quit()  # gracefully close the Qt app
+        get_qapp().quit()  # gracefully close the Qt app
     except:
         pass
     sys.exit(0)

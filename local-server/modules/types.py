@@ -36,6 +36,14 @@ class Settings:
             "API_KEY": "",
             "VOICE_ID": "",
             "MODEL_ID": "eleven_turbo_v2"
+        },
+        "chatterbox": {
+            "exaggeration": 0.7,
+            "temperature": 0.8,
+            "audio_prompt_path": "input.wav"
+        },
+        "remote": {
+            "BASE_URL": ""
         }
     })
     

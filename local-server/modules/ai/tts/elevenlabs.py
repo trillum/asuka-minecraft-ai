@@ -16,7 +16,7 @@ class ElevenlabsTTS(BaseTTS):
         self.MODEL_ID = self.tts_config.get("MODEL_ID")
         
     def generate_speech(self, text):
-        url = f"https://api.elevenlabs.io/v1/text-to-speech/{self.VOICE_ID}"
+        url = f"https://api.elevenlabs.io/v1/text-to-speech/{self.VOICE_ID}?output_format=mp3_44100_128"
         headers = {
             "xi-api-key": self.API_KEY,
             "Content-Type": "application/json"

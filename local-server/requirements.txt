@@ -8,5 +8,8 @@ pydub==0.25.1
 rich==13.7.0
 
 # AI Modules Library
+# torch==2.11.0
+# torchaudio==2.11.0
+chatterbox_tts==0.1.7
 openai==1.104.2
 ollama==0.6.2
