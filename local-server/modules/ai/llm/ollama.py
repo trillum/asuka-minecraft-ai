@@ -2,10 +2,12 @@ from modules.ai.llm import BaseLLM
 from modules.ai import register, AIType
 from modules.settings import get_config
 from modules.memory import messages, add_message
-from ollama import Client as OllamaClient
 
 class OllamaLLM(BaseLLM):
     def __init__(self):
+        super().__init__()
+        from ollama import Client as OllamaClient
+
         self.llm_config = self.llm_config.get("ollama")
         
         generic = get_config().generic
@@ -20,8 +22,6 @@ class OllamaLLM(BaseLLM):
             host=self.HOST,
             headers=self.HEADERS,
         )
-        
-        super().__init__()
 
     def generate(self, prompt):
         add_message("user", prompt)

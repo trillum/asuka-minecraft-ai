@@ -5,15 +5,16 @@ import re
 import signal
 import threading
 import sys
-import time
 
 from modules.server import set_ai_event_callback
 from modules.ai.llm import construct_prompt
 from modules.ai import get_llm, get_tts
-from modules.ui import run_gui, get_qapp, get_subtitles, get_window
+from modules.ui import run_gui, get_qapp, get_subtitles, get_window, get_ui_signals
 from modules.server import run_http_server
 from modules.settings import save_settings, load_settings, get_config
 from modules.audio import play_tts
+
+from PyQt5.QtCore import QTimer
 
 # === CONFIGURATION ===
 PROCESSING = False
@@ -35,12 +36,18 @@ def speak_text(text):
     if audio_data == None:
         return
 
-    get_subtitles().text = text
-    get_subtitles().show()
-    get_window().change_to_talking()
-    play_tts(audio_data)
-    get_subtitles().hide()
-    get_window().change_to_idle()
+    # Use signals to safely update UI from any thread
+    ui_signals = get_ui_signals()
+    ui_signals.show_subtitles.emit(text)
+    ui_signals.change_to_talking.emit()
+    
+    def play_and_cleanup():
+        play_tts(audio_data)
+        # Use signals to safely update UI from the thread
+        ui_signals.change_to_idle.emit()
+        ui_signals.hide_subtitles.emit()
+    
+    threading.Thread(target=play_and_cleanup, daemon=True).start()
 
 def process_ai_reaction(latest_event):
     global PROCESSING
@@ -74,16 +81,10 @@ def handle_exit(signal_received, frame):
 def main():
     global LLM, TTS
     set_ai_event_callback(process_ai_reaction)
-    try:
-        load_settings()
-        conf = get_config()
-        LLM = get_llm(conf.llm_service) # type: ignore
-        TTS = get_tts(conf.tts_service) # type: ignore
-    except Exception as ex:
-        import traceback
-        print(f"[bold red][ERROR] {ex}[/bold red]")
-        print(f"[bold red]{traceback.format_exc()}[/bold red]")
-        sys.exit(1)
+    load_settings()
+    conf = get_config()
+    LLM = get_llm(conf.llm_service) # type: ignore
+    TTS = get_tts(conf.tts_service) # type: ignore
 
 # === START SERVER ===
 if __name__ == "__main__":
@@ -96,3 +97,8 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         print("\nCtrl+C received.")
         handle_exit()
+    except Exception as ex:
+        import traceback
+        print(f"[bold red][ERROR] {ex}[/bold red]")
+        print(f"[bold red]{traceback.format_exc()}[/bold red]")
+        sys.exit(1)

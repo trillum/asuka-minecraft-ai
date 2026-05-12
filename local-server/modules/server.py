@@ -35,7 +35,7 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(response).encode())
             return
 
-        print("[EVENT]", data)
+        print("[EVENT]: " + str(data))
 
         event_log.append(data)
 

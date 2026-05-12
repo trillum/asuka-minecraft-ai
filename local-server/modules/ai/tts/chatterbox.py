@@ -10,7 +10,7 @@ from modules.ai import AIType, register
 class ChatterboxTTS(BaseTTS):
     def __init__(self):
         super().__init__()
-        from chatterbox.tts import ChatterboxTTS as ChatterboxModel
+        from chatterbox.tts_turbo import ChatterboxTurboTTS as ChatterboxModel
         self.tts_config = self.tts_config.get("chatterbox")
         self.model = ChatterboxModel.from_pretrained(device="cpu")
         

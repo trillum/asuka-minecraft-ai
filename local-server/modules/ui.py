@@ -2,11 +2,21 @@ import sys
 
 from PyQt5.QtWidgets import QApplication, QLabel, QWidget
 from PyQt5.QtGui import QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
-from PyQt5.QtCore import QTimer, Qt, QPoint
+from PyQt5.QtCore import QTimer, Qt, QPoint, QObject, pyqtSignal
+
+from modules.settings import get_config
 
 subtitle = None
 window = None
 qapp = None
+ui_signals = None
+
+class UISignals(QObject):
+    """Thread-safe signal emitter for UI updates"""
+    show_subtitles = pyqtSignal(str)  # text to display
+    hide_subtitles = pyqtSignal()
+    change_to_talking = pyqtSignal()
+    change_to_idle = pyqtSignal()
 
 class CompanionWindow(QWidget):
     def __init__(self, image_path):
@@ -27,8 +37,9 @@ class CompanionWindow(QWidget):
         self.set_image(image_path)
 
         self.drag_pos = None
-
-        self.show()
+        
+        if get_config().enable_asuka_sprite == True:
+            self.show()
 
     def set_image(self, path):
         """Change the image and update the window"""
@@ -168,24 +179,35 @@ class SubtitleOverlay(QWidget):
             painter.setPen(Qt.NoPen)
             painter.setBrush(QColor(255, 240, 245))  # Misty rose - white with slight pink
             painter.drawPath(path)
-            
+        
 def get_qapp():
     return qapp
-    
+
 def get_subtitles():
     return subtitle
 
 def get_window():
     return window
-    
+
+def get_ui_signals():
+    global ui_signals
+    return ui_signals
+
 def run_gui():
-    global window, qapp, subtitle
+    global window, qapp, subtitle, ui_signals
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
     qapp = QApplication(sys.argv)
     window = CompanionWindow("assets\\idle.png")
     subtitle = SubtitleOverlay()
+    ui_signals = UISignals()
     
+    # Connect signals to slots
+    ui_signals.show_subtitles.connect(lambda text: (subtitle.set_text(text), subtitle.show()))
+    ui_signals.hide_subtitles.connect(subtitle.hide)
+    ui_signals.change_to_talking.connect(window.change_to_talking)
+    ui_signals.change_to_idle.connect(window.change_to_idle)
+
     timer = QTimer()
     timer.start(100)
     timer.timeout.connect(lambda: None)

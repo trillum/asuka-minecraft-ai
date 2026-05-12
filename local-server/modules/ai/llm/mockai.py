@@ -6,8 +6,8 @@ class MockAILLM(BaseLLM):
         super().__init__()
         
     def generate(self, prompt):
-        print("PROMPT:", prompt)
-        return "Hello!"
+        # print("PROMPT:", prompt)
+        return "Hello, my name is Asuka!"
 
 
 register(

@@ -13,6 +13,7 @@ class Settings:
     llm_service: str = "openai"
     tts_service: str = "elevenlabs"
     system_prompt: str = "You are a witty, sassy, sarcastic AI companion observing a Minecraft player."
+    enable_asuka_sprite: bool = True
     
     generic: dict[str, object] = field(default_factory=lambda: {
         "temperature": 0.8,
@@ -41,9 +42,6 @@ class Settings:
             "exaggeration": 0.7,
             "temperature": 0.8,
             "audio_prompt_path": "input.wav"
-        },
-        "remote": {
-            "BASE_URL": ""
         }
     })
     

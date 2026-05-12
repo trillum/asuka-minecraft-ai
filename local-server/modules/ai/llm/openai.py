@@ -1,7 +1,5 @@
 import os
 
-from openai import OpenAI
-
 from modules.ai.llm import BaseLLM
 from modules.ai import register, AIType
 from modules.settings import get_config
@@ -11,6 +9,7 @@ from modules.memory import messages, add_message
 class OpenAILLM(BaseLLM):
     def __init__(self):
         super().__init__()
+        from openai import OpenAI
         
         self.llm_config = self.llm_config.get("openai")
         

@@ -1,37 +1,33 @@
 {
     "port": 5000,
-    "llm_service": "mockai",
-    "tts_service": "chatterbox",
-    "system_prompt": "You are a witty, sassy, sarcastic AI companion observing a Minecraft player.",
+    "llm_service": "ollama",
+    "tts_service": "elevenlabs",
+    "system_prompt": "You are a witty, sassy, sarcastic AI companion observing/talking to a Minecraft player.",
+    "enable_asuka_sprite": true,
     "generic": {
         "temperature": 0.8,
         "max_tokens": 15000
     },
     "llm": {
         "ollama": {
-            "HOST": "http://localhost:11434",
-            "HEADERS": {
-                "x-some-header": "some-value"
-            },
-            "MODEL_ID": ""
+            "HOST": "https://hvl2r93xlobfkv-11434.proxy.runpod.net",
+            "HEADERS": {},
+            "MODEL_ID": "llama3.1:8b"
         },
         "openai": {
-            "API_KEY": "",
+            "API_KEY": ".env(OPENAI_API_KEY)",
             "MODEL_ID": "gpt-5.4-nano"
         }
     },
     "tts": {
         "elevenlabs": {
-            "API_KEY": "",
-            "VOICE_ID": "",
+            "API_KEY": ".env(ELEVENLABS_API_KEY)",
+            "VOICE_ID": "B4odEev1U65wgpD9l2c3",
             "MODEL_ID": "eleven_turbo_v2"
         },
         "chatterbox": {
             "exaggeration": 0.7,
             "temperature": 0.8
-        }
-        "remote": {
-            
         }
     }
 }
