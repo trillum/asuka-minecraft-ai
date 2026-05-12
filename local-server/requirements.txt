@@ -1,7 +1,7 @@
 # Base Library
 # Flask==3.1.2
 # python-dotenv==1.1.1
-pygame==2.6.1
+# pygame==2.6.1
 PyQt5==5.15.11
 Requests==2.32.5
 pydub==0.25.1

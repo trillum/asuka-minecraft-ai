@@ -1,3 +1,4 @@
+from rich import print
 # print("[LOADING] Remember, Asuka loves you!")
 
 import re
@@ -5,7 +6,6 @@ import signal
 import threading
 import sys
 import time
-from rich import print
 
 from modules.server import set_ai_event_callback
 from modules.ai.llm import construct_prompt
@@ -23,24 +23,24 @@ TTS = None
 # === AI + VOICE ===
 def query_ai(prompt):
     response = LLM.generate(prompt)
-    
+
     if response == None:
         return None
-    
+
     return re.sub(r"[^a-zA-Z0-9\s\?',\.]", '', response)
 
 def speak_text(text):
     audio_data = TTS.generate_speech(text)
-    
+
     if audio_data == None:
         return
-    
+
     subtitle.text = text
     subtitle.show()
     window.change_to_talking()
     play_tts(audio_data)
     subtitle.hide()
-    window.change_to_idle() 
+    window.change_to_idle()
 
 def process_ai_reaction(latest_event):
     global PROCESSING
@@ -61,7 +61,7 @@ def process_ai_reaction(latest_event):
     PROCESSING = False
 
 
-# === Main Program === 
+# === Main Program ===
 def handle_exit(signal_received, frame):
     print("[red]Exiting...[red]")
     save_settings()
@@ -82,7 +82,7 @@ def main():
     except Exception as ex:
         import traceback
         print(f"[bold red][ERROR] {ex}[/bold red]")
-        print(f"[bold red]{traceback.format_exc()}[/bold red]") 
+        print(f"[bold red]{traceback.format_exc()}[/bold red]")
         sys.exit(1)
 
 # === START SERVER ===
