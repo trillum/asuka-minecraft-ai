@@ -4,10 +4,12 @@ from modules.memory import memory, event_log
 from modules.ai.base import BaseAI, LLM_REGISTRY
 from modules.memory import add_message
 
+
+
 class BaseLLM(BaseAI):
     def __init__(self):
         self.llm_config = get_config().llm
-        add_message({"role": "system", "content": get_config().system_prompt})
+        add_message("system", get_config().system_prompt)
         pass
 
     def generate(self, prompt):

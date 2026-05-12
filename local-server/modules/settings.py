@@ -4,6 +4,7 @@ import os
 
 from dataclasses import dataclass, asdict
 from modules.types import BasePromptInfo, Settings
+from rich import print
 
 settings_file = "settings.json"
 config: Settings = None
@@ -11,7 +12,7 @@ config: Settings = None
 def get_config() -> Settings:
     return config
 
-def load_settings():
+def load_settings(): 
     global config
     if config != None:
         return
@@ -24,6 +25,7 @@ def load_settings():
     with open(settings_file, "r", encoding="UTF-8") as f:
         data = json.load(f)
         config = Settings(**data)
+        print("[orange1][SETTINGS] Settings loaded successfully[/orange1]")
 
 def save_settings():
     with open(settings_file, "w", encoding="UTF-8") as f:

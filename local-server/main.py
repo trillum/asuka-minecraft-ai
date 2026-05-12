@@ -1,20 +1,19 @@
+# print("[LOADING] Remember, Asuka loves you!")
+
 import re
 import signal
 import threading
 import sys
 import time
+from rich import print
 
-from dotenv import load_dotenv
-from modules.server import process_ai_reaction_callback
+from modules.server import set_ai_event_callback
 from modules.ai.llm import construct_prompt
 from modules.ai import get_llm, get_tts
-from modules.ui import run_gui, window, qapp
+from modules.ui import run_gui, window, qapp, subtitle
 from modules.server import run_http_server
-from modules.memory import memory, event_log
-from modules.settings import save_settings, load_settings, config
+from modules.settings import save_settings, load_settings, get_config
 from modules.audio import play_tts
-
-load_dotenv()
 
 # === CONFIGURATION ===
 PROCESSING = False
@@ -36,8 +35,11 @@ def speak_text(text):
     if audio_data == None:
         return
     
+    subtitle.text = text
+    subtitle.show()
     window.change_to_talking()
     play_tts(audio_data)
+    subtitle.hide()
     window.change_to_idle() 
 
 def process_ai_reaction(latest_event):
@@ -59,10 +61,9 @@ def process_ai_reaction(latest_event):
     PROCESSING = False
 
 
-
 # === Main Program === 
 def handle_exit(signal_received, frame):
-    print("Exiting...")
+    print("[red]Exiting...[red]")
     save_settings()
     try:
         qapp.quit()  # gracefully close the Qt app
@@ -71,14 +72,18 @@ def handle_exit(signal_received, frame):
     sys.exit(0)
 
 def main():
-    global process_ai_reaction_callback, LLM, TTS
-    process_ai_reaction_callback = process_ai_reaction
+    global LLM, TTS
+    set_ai_event_callback(process_ai_reaction)
     try:
         load_settings()
-        LLM = get_llm(config.llm_service) # type: ignore
-        TTS = get_tts(config.tts_service) # type: ignore
+        conf = get_config()
+        LLM = get_llm(conf.llm_service) # type: ignore
+        TTS = get_tts(conf.tts_service) # type: ignore
     except Exception as ex:
-        print(ex) 
+        import traceback
+        print(f"[bold red][ERROR] {ex}[/bold red]")
+        print(f"[bold red]{traceback.format_exc()}[/bold red]") 
+        sys.exit(1)
 
 # === START SERVER ===
 if __name__ == "__main__":
@@ -86,6 +91,7 @@ if __name__ == "__main__":
         signal.signal(signal.SIGINT, handle_exit)
         main()
         threading.Thread(target=run_http_server, daemon=True).start()
+        print("[bold green]Ready![/bold green]")
         run_gui()
     except KeyboardInterrupt:
         print("\nCtrl+C received.")

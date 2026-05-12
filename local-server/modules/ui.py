@@ -1,7 +1,7 @@
 import sys
 
 from PyQt5.QtWidgets import QApplication, QLabel, QWidget
-from PyQt5.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen, QPixmap
+from PyQt5.QtGui import QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PyQt5.QtCore import QTimer, Qt, QPoint
 
 subtitle = None
@@ -64,19 +64,28 @@ class SubtitleOverlay(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.text = "Hello subtitles"
-        self.position_top = False  # toggle bottom/top
+        self.text = ""
+        self.position_top = False
 
         self.setWindowFlags(
             Qt.FramelessWindowHint |
             Qt.WindowStaysOnTopHint |
             Qt.Tool
         )
-
         self.setAttribute(Qt.WA_TranslucentBackground)
-
         self.resize(800, 200)
-        self.move(300, 300)
+        self._reposition()
+
+    def _reposition(self):
+        """Center the overlay horizontally, placed near bottom (or top) of screen."""
+        screen = QApplication.primaryScreen().availableGeometry()
+        w, h = self.width(), self.height()
+        x = screen.x() + (screen.width() - w) // 2
+        if self.position_top:
+            y = screen.y() + 25
+        else:
+            y = screen.y() + screen.height() - h - 25  # 40px margin from edge
+        self.move(x, y)
 
     def set_text(self, text):
         self.text = text
@@ -84,40 +93,81 @@ class SubtitleOverlay(QWidget):
 
     def toggle_position(self):
         self.position_top = not self.position_top
+        self._reposition()  # re-center after toggling
         self.update()
 
     def paintEvent(self, event):
         painter = QPainter(self)
-
         painter.setRenderHint(QPainter.Antialiasing)
 
-        # Font
-        font = QFont("Arial", 28, QFont.Bold)
+        # Available space with some margin
+        max_width = self.width() - 20
+        max_height = self.height() - 20
+
+        # Start with desired font size and scale down if needed
+        font_size = 28
+        words = self.text.split()
+        
+        while font_size > 8:  # Minimum font size
+            font = QFont("Arial", font_size, QFont.Bold)
+            painter.setFont(font)
+            fm = QFontMetrics(font)
+            
+            # Wrap text to fit within max_width
+            lines = []
+            current_line = ""
+            
+            for word in words:
+                test_line = (current_line + " " + word).strip()
+                if fm.horizontalAdvance(test_line) <= max_width:
+                    current_line = test_line
+                else:
+                    if current_line:
+                        lines.append(current_line)
+                    current_line = word
+            if current_line:
+                lines.append(current_line)
+            
+            # Calculate total height needed
+            line_height = fm.ascent() + fm.descent() + 5
+            total_height = len(lines) * line_height
+            
+            # Check if it fits in available height
+            if total_height <= max_height:
+                break
+            
+            # Otherwise, reduce font size and try again
+            font_size -= 2
+        
+        # Now draw the text
+        font = QFont("Arial", font_size, QFont.Bold)
         painter.setFont(font)
-
-        # Gradient fill
-        gradient = QLinearGradient(0, 0, self.width(), 0)
-        gradient.setColorAt(0.0, QColor(255, 0, 150))
-        gradient.setColorAt(0.5, QColor(0, 200, 255))
-        gradient.setColorAt(1.0, QColor(0, 255, 120))
-
-        painter.setPen(QPen(Qt.NoPen))
-        painter.setBrush(gradient)
-
-        # Text position
-        rect = self.rect()
-
-        y = 50 if self.position_top else self.height() - 80
-        text_rect = rect.adjusted(0, y, 0, 0)
-
-        # Stroke (outline)
-        pen = QPen(QColor(0, 0, 0), 4)
-        painter.setPen(pen)
-        painter.drawText(text_rect, Qt.AlignCenter, self.text)
-
-        # Fill text over stroke
-        painter.setPen(QPen(Qt.white))
-        painter.drawText(text_rect, Qt.AlignCenter, self.text)
+        fm = QFontMetrics(font)
+        line_height = fm.ascent() + fm.descent() + 5
+        
+        # Calculate starting Y position to center vertically
+        total_height = len(lines) * line_height
+        start_y = (self.height() - total_height) / 2 + fm.ascent()
+        
+        # Draw each line
+        for i, line in enumerate(lines):
+            text_width = fm.horizontalAdvance(line)
+            x = (self.width() - text_width) / 2
+            y = start_y + i * line_height
+            
+            # Build text path for this line
+            path = QPainterPath()
+            path.addText(x, y, font, line)
+            
+            # Stroke (outline)
+            painter.setPen(QPen(QColor(0, 0, 0), 4, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+            painter.setBrush(Qt.NoBrush)
+            painter.drawPath(path)
+            
+            # White with slight pink fill
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(QColor(255, 240, 245))  # Misty rose - white with slight pink
+            painter.drawPath(path)
         
 def run_gui():
     global window, qapp, subtitle
@@ -125,8 +175,7 @@ def run_gui():
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
     qapp = QApplication(sys.argv)
     window = CompanionWindow("assets\\idle.png")
-    # subtitle = SubtitleOverlay()
-    # subtitle.show()
+    subtitle = SubtitleOverlay()
     
     timer = QTimer()
     timer.start(100)

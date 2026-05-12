@@ -3,8 +3,13 @@ from modules.settings import get_config
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import threading
+from rich import print, print_json
 
 process_ai_reaction_callback = None
+
+def set_ai_event_callback(callback):
+    global process_ai_reaction_callback
+    process_ai_reaction_callback = callback
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
@@ -52,7 +57,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def run_http_server():
-    print(f"Starting AI HTTP server on port {get_config().port}...")
+    print(f"[orange1][HTTP] Starting AI HTTP server on port {get_config().port}...[/orange1]")
 
     server = HTTPServer(("127.0.0.1", get_config().port), Handler)
 

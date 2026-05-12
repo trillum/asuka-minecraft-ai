@@ -14,7 +14,7 @@ class OpenAILLM(BaseLLM):
         
         self.llm_config = self.llm_config.get("openai")
         
-        generic = get_config().get("generic")
+        generic = get_config().generic
         self.MAX_TOKENS = generic.get("max_tokens", 0)
         self.TEMPERATURE = generic.get("temperature", 0.8)
         

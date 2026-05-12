@@ -1,6 +1,6 @@
 {
     "port": 5000,
-    "llm_service": "openai",
+    "llm_service": "mockai",
     "tts_service": "elevenlabs",
     "system_prompt": "You are a witty, sassy, sarcastic AI companion observing a Minecraft player.",
     "generic": {

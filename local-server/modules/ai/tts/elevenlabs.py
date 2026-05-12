@@ -11,14 +11,14 @@ class ElevenlabsTTS(BaseTTS):
         super().__init__()
         self.tts_config = self.tts_config.get("elevenlabs")
         
-        self.API_KEY = self.tts_config("API_KEY")
-        self.VOICE_ID = self.tts_config("VOICE_ID") # "yj30vwTGJxSHezdAGsv9"
-        self.MODEL_ID = self.tts_config("MODEL_ID")
+        self.API_KEY = self.tts_config.get("API_KEY")
+        self.VOICE_ID = self.tts_config.get("VOICE_ID") # "yj30vwTGJxSHezdAGsv9"
+        self.MODEL_ID = self.tts_config.get("MODEL_ID")
         
     def generate_speech(self, text):
         url = f"https://api.elevenlabs.io/v1/text-to-speech/{self.VOICE_ID}"
         headers = {
-            "xi-api-key": self.ELEVENLABS_API_KEY,
+            "xi-api-key": self.API_KEY,
             "Content-Type": "application/json"
         }
         payload = {
