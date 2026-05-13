@@ -52,12 +52,12 @@ public class Asuka {
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!Utils.isPythonInstalled()) {
-            Minecraft.getInstance().execute(() -> {
-                LOGGER.info("doing thingy");
-                Minecraft.getInstance().setScreen(new PythonRequiredScreen());
-            });
-        }
+//        if (!Utils.isPythonInstalled()) {
+//            Minecraft.getInstance().execute(() -> {
+//                LOGGER.info("doing thingy");
+//                Minecraft.getInstance().setScreen(new PythonRequiredScreen());
+//            });
+//        }
 
         if (event.getEntity() instanceof ServerPlayer player) {
             player.sendSystemMessage(Component.literal("Running Asuka V1.03!"));

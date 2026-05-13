@@ -37,7 +37,7 @@ class CompanionWindow(QWidget):
         self.set_image(image_path)
 
         self.drag_pos = None
-        
+
         if get_config().enable_asuka_sprite == True:
             self.show()
 
@@ -52,7 +52,7 @@ class CompanionWindow(QWidget):
         self.label.resize(pixmap.size())
         self.resize(pixmap.size())
         self.update()            # Force window repaint
-        self.show()              # Re-show in case it becomes invisible
+        # self.show()              # Re-show in case it becomes invisible
 
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
@@ -70,7 +70,7 @@ class CompanionWindow(QWidget):
 
     def change_to_idle(self):
         self.set_image("assets\\idle.png")
-        
+
 class SubtitleOverlay(QWidget):
     def __init__(self):
         super().__init__()
@@ -118,16 +118,16 @@ class SubtitleOverlay(QWidget):
         # Start with desired font size and scale down if needed
         font_size = 28
         words = self.text.split()
-        
+
         while font_size > 8:  # Minimum font size
             font = QFont("Arial", font_size, QFont.Bold)
             painter.setFont(font)
             fm = QFontMetrics(font)
-            
+
             # Wrap text to fit within max_width
             lines = []
             current_line = ""
-            
+
             for word in words:
                 test_line = (current_line + " " + word).strip()
                 if fm.horizontalAdvance(test_line) <= max_width:
@@ -138,48 +138,48 @@ class SubtitleOverlay(QWidget):
                     current_line = word
             if current_line:
                 lines.append(current_line)
-            
+
             # Calculate total height needed
             line_height = fm.ascent() + fm.descent() + 5
             total_height = len(lines) * line_height
-            
+
             # Check if it fits in available height
             if total_height <= max_height:
                 break
-            
+
             # Otherwise, reduce font size and try again
             font_size -= 2
-        
+
         # Now draw the text
         font = QFont("Arial", font_size, QFont.Bold)
         painter.setFont(font)
         fm = QFontMetrics(font)
         line_height = fm.ascent() + fm.descent() + 5
-        
+
         # Calculate starting Y position to center vertically
         total_height = len(lines) * line_height
         start_y = (self.height() - total_height) / 2 + fm.ascent()
-        
+
         # Draw each line
         for i, line in enumerate(lines):
             text_width = fm.horizontalAdvance(line)
             x = (self.width() - text_width) / 2
             y = start_y + i * line_height
-            
+
             # Build text path for this line
             path = QPainterPath()
             path.addText(x, y, font, line)
-            
+
             # Stroke (outline)
             painter.setPen(QPen(QColor(0, 0, 0), 4, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
             painter.setBrush(Qt.NoBrush)
             painter.drawPath(path)
-            
+
             # White with slight pink fill
             painter.setPen(Qt.NoPen)
             painter.setBrush(QColor(255, 240, 245))  # Misty rose - white with slight pink
             painter.drawPath(path)
-        
+
 def get_qapp():
     return qapp
 
@@ -201,7 +201,7 @@ def run_gui():
     window = CompanionWindow("assets\\idle.png")
     subtitle = SubtitleOverlay()
     ui_signals = UISignals()
-    
+
     # Connect signals to slots
     ui_signals.show_subtitles.connect(lambda text: (subtitle.set_text(text), subtitle.show()))
     ui_signals.hide_subtitles.connect(subtitle.hide)

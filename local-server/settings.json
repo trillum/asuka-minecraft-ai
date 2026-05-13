@@ -3,16 +3,16 @@
     "llm_service": "ollama",
     "tts_service": "elevenlabs",
     "system_prompt": "You are a witty, sassy, sarcastic AI companion observing/talking to a Minecraft player.",
-    "enable_asuka_sprite": true,
+    "enable_asuka_sprite": false,
     "generic": {
         "temperature": 0.8,
         "max_tokens": 15000
     },
     "llm": {
         "ollama": {
-            "HOST": "https://hvl2r93xlobfkv-11434.proxy.runpod.net",
+            "HOST": "https://3ed7go6w56bbks-11434.proxy.runpod.net",
             "HEADERS": {},
-            "MODEL_ID": "llama3.1:8b"
+            "MODEL_ID": "deepseek-r1:14b"
         },
         "openai": {
             "API_KEY": ".env(OPENAI_API_KEY)",

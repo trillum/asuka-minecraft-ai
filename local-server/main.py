@@ -40,13 +40,13 @@ def speak_text(text):
     ui_signals = get_ui_signals()
     ui_signals.show_subtitles.emit(text)
     ui_signals.change_to_talking.emit()
-    
+
     def play_and_cleanup():
         play_tts(audio_data)
         # Use signals to safely update UI from the thread
         ui_signals.change_to_idle.emit()
         ui_signals.hide_subtitles.emit()
-    
+
     threading.Thread(target=play_and_cleanup, daemon=True).start()
 
 def process_ai_reaction(latest_event):
