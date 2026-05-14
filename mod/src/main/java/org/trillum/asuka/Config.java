@@ -19,24 +19,10 @@ import java.util.stream.Collectors;
 public class Config {
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
-    private static final ForgeConfigSpec.BooleanValue ENABLED = BUILDER.comment("Whether the ai is enabled").define("ai_enabled", true);
+    public static final ForgeConfigSpec.BooleanValue ENABLED =
+            BUILDER.comment("Whether the AI is enabled").define("enabled", true);
+    public static final ForgeConfigSpec.IntValue PORT =
+            (ForgeConfigSpec.IntValue) BUILDER.comment("The port to use when connecting to the server").define("port", 8760);
 
     static final ForgeConfigSpec SPEC = BUILDER.build();
-
-    public static boolean Enabled;
-
-    private static boolean validateItemName(final Object obj) {
-        return obj instanceof final String itemName && ForgeRegistries.ITEMS.containsKey(ResourceLocation.parse(itemName));
-    }
-
-    @SubscribeEvent
-    static void onLoad(final ModConfigEvent event) {
-        Enabled = ENABLED.get();
-    }
-
-    public static void setEnabled(boolean value)
-    {
-        ENABLED.set(value);
-        Enabled = ENABLED.get();
-    }
 }

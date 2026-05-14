@@ -1,21 +1,21 @@
 package org.trillum.asuka;
 
 import net.minecraft.advancements.Advancement;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
+import net.minecraftforge.client.event.ClientChatEvent;
 import net.minecraftforge.event.entity.living.AnimalTameEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.event.entity.player.AdvancementEvent;
 
-import static org.trillum.asuka.Utils.sendEvent;
+import static org.trillum.asuka.WebsocketClient.sendEvent;
 
 public class EventListener {
 
@@ -74,5 +74,17 @@ public class EventListener {
                     "\"mob\":\"%s\"", mobType
             ), target.level(), target.blockPosition().getX(), target.blockPosition().getY(), target.blockPosition().getZ(), killer.getName().getString());
         }
+    }
+
+    @SubscribeEvent
+    public void onClientChat(ClientChatEvent event) {
+        String message = String.valueOf(event.getMessage());
+
+        var player = Minecraft.getInstance().player;
+        if (player == null) return;
+
+        sendEvent("chat", () -> String.format(
+                "\"message\":\"%s\"", message
+        ), player.level(), player.blockPosition().getX(), player.blockPosition().getY(), player.blockPosition().getZ(), player.getName().getString());
     }
 }

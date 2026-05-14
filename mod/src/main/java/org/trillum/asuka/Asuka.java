@@ -4,22 +4,17 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.lwjgl.glfw.GLFW;
@@ -52,7 +47,7 @@ public class Asuka {
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-//        if (!Utils.isPythonInstalled()) {
+//        if (!WebsocketClient.isPythonInstalled()) {
 //            Minecraft.getInstance().execute(() -> {
 //                LOGGER.info("doing thingy");
 //                Minecraft.getInstance().setScreen(new PythonRequiredScreen());
@@ -86,12 +81,12 @@ public class Asuka {
                     InputConstants.Key key = InputConstants.getKey(event.getKey(), event.getScanCode());
                     if (myKey.isActiveAndMatches(key)) {
                         // Toggle AI config
-                        Config.setEnabled(!Config.Enabled);
+                        Config.ENABLED.set(!Config.ENABLED.get());
 
                         // Send chat message
                         if (Minecraft.getInstance().player != null) {
                             Minecraft.getInstance().player.sendSystemMessage(
-                                    Component.literal(Config.Enabled ? "Enabled AI." : "Disabled AI.")
+                                    Component.literal(Config.ENABLED.get() ? "Enabled AI." : "Disabled AI.")
                             );
                         }
                     }
