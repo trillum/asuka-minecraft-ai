@@ -9,7 +9,7 @@ class BasePromptInfo(TypedDict):
     
 @dataclass
 class Settings:
-    port: int = 5000
+    port: int = 8760
     llm_service: str = "openai"
     tts_service: str = "elevenlabs"
     system_prompt: str = "You are a witty, sassy, sarcastic AI companion observing a Minecraft player."

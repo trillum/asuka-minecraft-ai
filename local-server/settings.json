@@ -1,9 +1,9 @@
 {
-    "port": 5000,
+    "port": 8760,
     "llm_service": "ollama",
     "tts_service": "elevenlabs",
     "system_prompt": "You are a witty, sassy, sarcastic AI companion observing/talking to a Minecraft player.",
-    "enable_asuka_sprite": false,
+    "enable_asuka_sprite": true,
     "generic": {
         "temperature": 0.8,
         "max_tokens": 15000
