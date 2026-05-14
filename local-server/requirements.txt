@@ -6,6 +6,7 @@
 PyQt5==5.15.11
 Requests==2.32.5
 rich==13.7.0
+websockets==16.0
 simpleaudio==1.0.4
 
 # AI Modules Library

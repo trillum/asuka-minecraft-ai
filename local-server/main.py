@@ -6,11 +6,10 @@ import signal
 import threading
 import sys
 
-from modules.server import set_ai_event_callback
+from modules.server import set_ai_event_callback, run_websocket_server
 from modules.ai.llm import construct_prompt
 from modules.ai import get_llm, get_tts
 from modules.ui import run_gui, get_qapp, get_subtitles, get_window, get_ui_signals
-from modules.server import run_http_server
 from modules.settings import save_settings, load_settings, get_config
 from modules.audio import play_tts
 
@@ -91,7 +90,7 @@ if __name__ == "__main__":
     try:
         signal.signal(signal.SIGINT, handle_exit)
         main()
-        threading.Thread(target=run_http_server, daemon=True).start()
+        threading.Thread(target=run_websocket_server, daemon=True).start()
         print("[bold green]Ready![/bold green]")
         run_gui()
     except KeyboardInterrupt:
