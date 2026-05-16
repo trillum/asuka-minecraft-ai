@@ -1,30 +1,48 @@
 package org.trillum.asuka;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
-import org.trillum.asuka.gui.PythonRequiredScreen;
+import org.trillum.asuka.client.AsukaClient;
+
+import java.util.Queue;
 
 @Mod(Asuka.MODID)
+@Mod.EventBusSubscriber(modid = Asuka.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class Asuka {
     public static final String MODID = "asuka";
     public static final Logger LOGGER = LogUtils.getLogger();
+    public static MinecraftServer SERVER;
+    public static WebsocketClient WEBSOCKET_CLIENT;
+
+    private static boolean configReady = false;
 
     public Asuka() {
         if (FMLEnvironment.dist != Dist.CLIENT) {
@@ -33,65 +51,75 @@ public class Asuka {
         }
         // Register mod setup
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         modEventBus.addListener(this::commonSetup);
 
+        DistExecutor.safeRunWhenOn(
+                Dist.CLIENT,
+                () -> AsukaClient::init
+        );
+
         // Register global event listeners (your AI listener will go here)
-        MinecraftForge.EVENT_BUS.register(this);
-        MinecraftForge.EVENT_BUS.register(new EventListener());
-        KeyHandler.init();
+//        MinecraftForge.EVENT_BUS.register(this);
+//        MinecraftForge.EVENT_BUS.register(new Events());
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        LOGGER.info("Asuka mod initialized. Listening for Minecraft events...");
+        LOGGER.info("Asuka Mod initialized, have fun ^^");
     }
 
     @SubscribeEvent
-    public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-//        if (!WebsocketClient.isPythonInstalled()) {
-//            Minecraft.getInstance().execute(() -> {
-//                LOGGER.info("doing thingy");
-//                Minecraft.getInstance().setScreen(new PythonRequiredScreen());
-//            });
-//        }
+    public static void onServerStarted(ServerStartedEvent event) {
+        SERVER = event.getServer();
+        event.getServer().execute(() -> {
+            WEBSOCKET_CLIENT = new WebsocketClient();
+            WEBSOCKET_CLIENT.connect();
+        });
+    }
 
+    @SubscribeEvent
+    public static void onServerStop(ServerStoppingEvent event) {
+        WEBSOCKET_CLIENT.close();
+        WEBSOCKET_CLIENT = null;
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            player.sendSystemMessage(Component.literal("Running Asuka V1.03!"));
+            player.sendSystemMessage(Component.literal("Running Asuka v2.0!"));
         }
     }
 
-    public class KeyHandler {
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (WEBSOCKET_CLIENT == null) return;
 
-        public static KeyMapping myKey;
+        Queue<String> incoming = WEBSOCKET_CLIENT.getIncoming();
+        if (incoming == null) return;
 
-        public static void init() {
-            MinecraftForge.EVENT_BUS.register(KeyHandler.class);
+        String msg;
+        while ((msg = incoming.poll()) != null) {
+            handleMessage(msg);
         }
+    }
 
-        @SubscribeEvent
-        public static void registerKeys(RegisterKeyMappingsEvent event) {
-            myKey = new KeyMapping("key.toggle_ai.desc", GLFW.GLFW_KEY_H, "key.categories.misc");
-            event.register(myKey);
-        }
+    private static void handleMessage(String json) {
+        JsonObject obj = JsonParser.parseString(json).getAsJsonObject();
 
-        @SubscribeEvent
-        public static void onKeyInput(InputEvent.Key event) {
-            // Check if key was just pressed (not held)
-            if (event.getAction() == GLFW.GLFW_PRESS) {
-                if (myKey != null) {
-                    InputConstants.Key key = InputConstants.getKey(event.getKey(), event.getScanCode());
-                    if (myKey.isActiveAndMatches(key)) {
-                        // Toggle AI config
-                        Config.ENABLED.set(!Config.ENABLED.get());
+        String type = obj.get("type").getAsString();
 
-                        // Send chat message
-                        if (Minecraft.getInstance().player != null) {
-                            Minecraft.getInstance().player.sendSystemMessage(
-                                    Component.literal(Config.ENABLED.get() ? "Enabled AI." : "Disabled AI.")
-                            );
-                        }
-                    }
-                }
-            }
+        switch (type) {
+            case "talk_start":
+                LOGGER.info("start talk");
+                break;
+
+            case "talk_end":
+                LOGGER.info("stop talk");
+                break;
+
+            case "audio":
+                LOGGER.info("audio");
+                break;
         }
     }
 }

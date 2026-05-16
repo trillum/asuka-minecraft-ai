@@ -13,16 +13,17 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// An example config class. This is not required, but it's a good idea to have one to keep your config organized.
-// Demonstrates how to use Forge's config APIs
 @Mod.EventBusSubscriber(modid = Asuka.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class Config {
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
     public static final ForgeConfigSpec.BooleanValue ENABLED =
-            BUILDER.comment("Whether the AI is enabled").define("enabled", true);
+            BUILDER.comment("Whether the AI is enabled")
+                    .define("enabled", true);
+
     public static final ForgeConfigSpec.IntValue PORT =
-            (ForgeConfigSpec.IntValue) BUILDER.comment("The port to use when connecting to the server").define("port", 8760);
+            BUILDER.comment("The port to use when connecting to the server")
+                    .defineInRange("port", 8760, 1, 65535);
 
     static final ForgeConfigSpec SPEC = BUILDER.build();
 }
