@@ -1,7 +1,7 @@
 package org.trillum.asuka;
 
+import com.google.gson.JsonObject;
 import net.minecraft.advancements.Advancement;
-import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -10,7 +10,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientChatEvent;
 import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.entity.living.AnimalTameEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -21,48 +20,52 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.Map;
 
-@Mod.EventBusSubscriber(modid = "asuka", value = Dist.DEDICATED_SERVER)
-public class EventListener {
+@Mod.EventBusSubscriber(modid = Asuka.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public class Events {
 
     @SubscribeEvent
-    public void onAdvancementEarned(AdvancementEvent.AdvancementEarnEvent event) {
+    public static void onAdvancementEarned(AdvancementEvent.AdvancementEarnEvent event) {
         if (event.getEntity().level().isClientSide()) return;
         if (event.getEntity() instanceof ServerPlayer player) {
             Advancement advancement = event.getAdvancement().value();
             String id = event.getAdvancement().id().toString();
 
-            String eventJson = Utils.formatEvent(
+            JsonObject eventJson = Utils.formatEvent(
                     Utils.EventType.ADVANCEMENT_UNLOCKED,
                     player,
                     () -> Map.of(
                             "advancement_name", id
                     )
             );
+
+            Asuka.WEBSOCKET_CLIENT.send(eventJson);
         }
     }
 
     @SubscribeEvent
-    public void onAnimalTame(AnimalTameEvent event) {
+    public static void onAnimalTame(AnimalTameEvent event) {
         if (event.getTamer().level().isClientSide()) return;
 
-        String eventJson = Utils.formatEvent(
+        JsonObject eventJson = Utils.formatEvent(
                 Utils.EventType.ANIMAL_TAMED,
                 (ServerPlayer) event.getTamer(),
                 () -> Map.of(
                         "animal", event.getEntity().getName()
                 )
         );
+
+        Asuka.WEBSOCKET_CLIENT.send(eventJson);
     }
 
     @SubscribeEvent
-    public void onBlockBreak(BlockEvent.BreakEvent event) {
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (event.getPlayer().level().isClientSide()) return;
 
         BlockPos pos = event.getPos();
         BlockState state = event.getState();
         String blockName = state.getBlock().getName().toString();
 
-        String eventJson = Utils.formatEvent(
+        JsonObject eventJson = Utils.formatEvent(
                 Utils.EventType.BLOCK_BREAK,
                 (ServerPlayer) event.getPlayer(),
                 () -> Map.of(
@@ -70,6 +73,8 @@ public class EventListener {
                         "block_pos", pos.toShortString()
                 )
         );
+
+        Asuka.WEBSOCKET_CLIENT.send(eventJson);
     }
 
     @SubscribeEvent
@@ -79,7 +84,7 @@ public class EventListener {
         LivingEntity target = event.getEntity();
         String mobType = target.getEncodeId();
 
-        String eventJson;
+        JsonObject eventJson;
 
         // check if killed by a player
         if (source.getEntity() instanceof Player player && mobType != null) {
@@ -91,6 +96,8 @@ public class EventListener {
                             "mob", mobType
                     )
             );
+
+            Asuka.WEBSOCKET_CLIENT.send(eventJson);
         }
     }
 
@@ -107,7 +114,7 @@ public class EventListener {
 
         String causeId = source.getMsgId();
 
-        String eventJson;
+        JsonObject eventJson;
 
         if (attacker instanceof ServerPlayer killer) {
 
@@ -122,6 +129,8 @@ public class EventListener {
                     )
             );
 
+            Asuka.WEBSOCKET_CLIENT.send(eventJson);
+
         } else {
 
             eventJson = Utils.formatEvent(
@@ -133,9 +142,9 @@ public class EventListener {
                             "killed_by_player", false
                     )
             );
+
+            Asuka.WEBSOCKET_CLIENT.send(eventJson);
         }
-
-
     }
 
     @SubscribeEvent
@@ -144,12 +153,14 @@ public class EventListener {
         String message = event.getMessage().getString();
         String playerName = event.getUsername();
 
-        String eventJson = Utils.formatEvent(
+        JsonObject eventJson = Utils.formatEvent(
                 Utils.EventType.CHAT_MESSAGE,
                 event.getPlayer(),
                 () -> Map.of(
                         "message", message
                 )
         );
+
+        Asuka.WEBSOCKET_CLIENT.send(eventJson);
     }
 }

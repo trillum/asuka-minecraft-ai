@@ -29,6 +29,7 @@ window = CompanionWindow("assets\\idle.png")
 
 # === CONFIGURATION ===
 client = OpenAI(
+    base_url='http://localhost:11434/v1/',
     api_key=os.getenv("OPENAI_APIKEY"),
 )
 
@@ -59,6 +60,7 @@ class MemoryManager:
 
 memory = MemoryManager()
 event_log = []
+messages = []
 
 # === BEHAVIOR INFERENCE ===
 def infer_behavior(events):
@@ -77,6 +79,9 @@ def construct_prompt(event_data):
     day = event_data.get("day", 0)
     behaviors = infer_behavior(event_log)
     memory.update_memory(day, behaviors)
+    
+    if (event_data.get("event", "") == "chat"):
+        messages.append(event_data.get("message", ""))
 
     player_state = "\n".join([f"- {e}" for e in event_log[-10:]])
     memory_context = memory.get_memory_context()
@@ -95,9 +100,12 @@ last 10 actions:
 Memory:
 {memory_context}
 
+Old Player Messages:
+{messages}
+
 YOU DO NOT NEED TO RESPOND TO THIS PROMPT.
 IF YOU WANT TO NOT RESPOND SAY "blank".
-ONLY RESPOND IF Something is particularly noteworthy or sarcastic about the player's actions.
+ONLY RESPOND IF Something is particularly noteworthy or sarcastic about the player's actions, or the player has said a message that is a current action
 YOU GET VERY ANGRY IF THE PLAYER DOES SOMETHING STUPID OR DIES repetitively.
 USE A SASSY TONE AND MAKE FUN OF THE PLAYER'S MISTAKES IF THEY MAKE ANY.
 USE SWEAR WORDS LIKE "FUCKING, FUCK, DUMBASS, SHIT" IF THE PLAYER IS BEING ESPECIALLY DUMB.
@@ -117,13 +125,14 @@ Respond as a sarcastic AI companion reacting to the player’s behavior:
 # === AI + VOICE ===
 def query_openai(prompt):
     response = client.chat.completions.create(
-        model="gpt-4.1-nano",
+        # model="gpt-4.1-nano",
+        model="gemma3:4b",
         messages=[
-            {"role": "system", "content": "You are a witty, sassy, sarcastic AI companion observing a Minecraft player."},
+            {"role": "system", "content": "You are a witty, sassy, sarcastic AI companion called Asuka observing a Minecraft player."},
             {"role": "user", "content": prompt}
         ],
         max_tokens=15000,
-        temperature=0.8
+        temperature=0.65 # used to be 8
     )
         
     return re.sub(r"[^a-zA-Z0-9\s\?',\.]", '', response.choices[0].message.content.strip())
@@ -138,8 +147,8 @@ def speak_text(text):
         "text": text,
         "model_id": "eleven_turbo_v2",
         "voice_settings": {
-            "stability": 0.6,
-            "similarity_boost": 0.7
+            "stability": 0.7, #used to be 6
+            "similarity_boost": 0.75 # used to be 7
         }
     }
 

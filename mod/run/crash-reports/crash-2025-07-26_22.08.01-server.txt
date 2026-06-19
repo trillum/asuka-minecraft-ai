@@ -6,7 +6,7 @@ Description: Ticking entity
 
 java.util.NoSuchElementException: No value present
 	at java.base/java.util.Optional.get(Optional.java:143) ~[?:?] {}
-	at TRANSFORMER/asuka@1.0/org.trillum.asuka.EventListener.onAdvancementEarned(AIEventListener.java:28) ~[main/:?] {re:classloading}
+	at TRANSFORMER/asuka@1.0/org.trillum.asuka.Events.onAdvancementEarned(AIEventListener.java:28) ~[main/:?] {re:classloading}
 	at TRANSFORMER/asuka@1.0/org.trillum.asuka.__AIEventListener_onAdvancementEarned_AdvancementEarnEvent.invoke(.dynamic) ~[main/:?] {re:classloading,pl:eventbus:B}
 	at SECURE-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.ASMEventHandler.invoke(ASMEventHandler.java:48) ~[eventbus-6.2.8.jar!/:?] {}
 	at SECURE-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.post(EventBus.java:304) ~[eventbus-6.2.8.jar!/:?] {}
@@ -38,10 +38,10 @@ A detailed walkthrough of the error, its code path and all known details is as f
 Thread: Server thread
 Suspected Mod: 
 	asuka client (asuka), Version: 1.0
-		at TRANSFORMER/asuka@1.0/org.trillum.asuka.EventListener.onAdvancementEarned(AIEventListener.java:28)
+		at TRANSFORMER/asuka@1.0/org.trillum.asuka.Events.onAdvancementEarned(AIEventListener.java:28)
 Stacktrace:
 	at java.base/java.util.Optional.get(Optional.java:143) ~[?:?] {}
-	at TRANSFORMER/asuka@1.0/org.trillum.asuka.EventListener.onAdvancementEarned(AIEventListener.java:28) ~[main/:?] {re:classloading}
+	at TRANSFORMER/asuka@1.0/org.trillum.asuka.Events.onAdvancementEarned(AIEventListener.java:28) ~[main/:?] {re:classloading}
 	at TRANSFORMER/asuka@1.0/org.trillum.asuka.__AIEventListener_onAdvancementEarned_AdvancementEarnEvent.invoke(.dynamic) ~[main/:?] {re:classloading,pl:eventbus:B}
 	at SECURE-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.ASMEventHandler.invoke(ASMEventHandler.java:48) ~[eventbus-6.2.8.jar!/:?] {}
 	at SECURE-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.post(EventBus.java:304) ~[eventbus-6.2.8.jar!/:?] {}

@@ -1,0 +1,5 @@
+#Whether the AI is enabled
+enabled = true
+#The port to use when connecting to the server
+#Range: 1 ~ 65535
+port = 8760

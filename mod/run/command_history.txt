@@ -17,3 +17,6 @@
 /kill @s
 /kill @a
 /kill
+/summon minecraft:zombie
+/advancement grant @a only minecraft:adventure/blowback
+/summon minecraft:zombie
