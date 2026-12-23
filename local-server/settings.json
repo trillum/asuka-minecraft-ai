@@ -1,0 +1,33 @@
+{
+    "port": 8760,
+    "llm_service": "mockai",
+    "tts_service": "elevenlabs",
+    "system_prompt": "You are a witty, sassy, sarcastic AI companion observing/talking to a Minecraft player.",
+    "enable_asuka_sprite": true,
+    "generic": {
+        "temperature": 0.8,
+        "max_tokens": 15000
+    },
+    "llm": {
+        "ollama": {
+            "HOST": "https://3ed7go6w56bbks-11434.proxy.runpod.net",
+            "HEADERS": {},
+            "MODEL_ID": "deepseek-r1:14b"
+        },
+        "openai": {
+            "API_KEY": ".env(OPENAI_API_KEY)",
+            "MODEL_ID": "gpt-5.4-nano"
+        }
+    },
+    "tts": {
+        "elevenlabs": {
+            "API_KEY": ".env(ELEVENLABS_API_KEY)",
+            "VOICE_ID": "B4odEev1U65wgpD9l2c3",
+            "MODEL_ID": "eleven_turbo_v2"
+        },
+        "chatterbox": {
+            "exaggeration": 0.7,
+            "temperature": 0.8
+        }
+    }
+}

@@ -4,6 +4,8 @@
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/mod.main.iml" filepath="$PROJECT_DIR$/.idea/modules/mod.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/mod.test.iml" filepath="$PROJECT_DIR$/.idea/modules/mod.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/org.trillum.mod.main.iml" filepath="$PROJECT_DIR$/.idea/modules/org.trillum.mod.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/org.trillum.mod.test.iml" filepath="$PROJECT_DIR$/.idea/modules/org.trillum.mod.test.iml" />
     </modules>
   </component>
 </project>
