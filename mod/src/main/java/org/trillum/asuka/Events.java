@@ -28,6 +28,8 @@ public class Events {
         if (event.getEntity().level().isClientSide()) return;
         if (event.getEntity() instanceof ServerPlayer player) {
             Advancement advancement = event.getAdvancement().value();
+            // Recipe unlocks are hidden advancements with no display, ignore them
+            if (advancement.display().isEmpty()) return;
             String id = event.getAdvancement().id().toString();
 
             JsonObject eventJson = Utils.formatEvent(
@@ -50,7 +52,7 @@ public class Events {
                 Utils.EventType.ANIMAL_TAMED,
                 (ServerPlayer) event.getTamer(),
                 () -> Map.of(
-                        "animal", event.getEntity().getName()
+                        "animal", event.getEntity().getName().getString()
                 )
         );
 
@@ -63,7 +65,7 @@ public class Events {
 
         BlockPos pos = event.getPos();
         BlockState state = event.getState();
-        String blockName = state.getBlock().getName().toString();
+        String blockName = state.getBlock().getName().getString();
 
         JsonObject eventJson = Utils.formatEvent(
                 Utils.EventType.BLOCK_BREAK,

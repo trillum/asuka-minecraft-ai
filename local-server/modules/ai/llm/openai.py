@@ -30,7 +30,7 @@ class OpenAILLM(BaseLLM):
         response = self.client.chat.completions.create(
             model=self.MODEL_ID,
             messages=messages,
-            max_tokens=self.MAX_TOKENS,
+            max_completion_tokens=self.MAX_TOKENS,
             temperature=self.TEMPERATURE
         )
         

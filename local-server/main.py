@@ -12,22 +12,35 @@ from modules.ai import get_llm, get_tts
 from modules.ui import run_gui, get_qapp, get_subtitles, get_window, get_ui_signals
 from modules.settings import save_settings, load_settings, get_config
 from modules.audio import play_tts
+from modules.reactions import ReactionQueue
 
 from PyQt5.QtCore import QTimer
+from rich.markup import escape
 
 # === CONFIGURATION ===
-PROCESSING = False
 LLM = None
 TTS = None
+REACTIONS = ReactionQueue()
 
 # === AI + VOICE ===
+def clean_response(text):
+    """Keep what a voice can say (yelling included), drop emojis, markdown and thinking"""
+    text = re.sub(r"<think>.*?(</think>|$)", "", text, flags=re.DOTALL)
+    text = text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    text = re.sub(r"\s*—\s*", ", ", text).replace("–", "-").replace("…", "...")
+    return re.sub(r"[^\w\s?!',.:;%\"-]|_", "", text).strip()
+
 def query_ai(prompt):
     response = LLM.generate(prompt)
 
     if response == None:
         return None
 
-    return re.sub(r"[^a-zA-Z0-9\s\?',\.]", '', response)
+    return clean_response(response)
+
+def is_blank(response):
+    # Also catches "Blank." and "BLANK!"
+    return not response or re.sub(r"\W", "", response).lower() in ("", "blank")
 
 def speak_text(text):
     audio_data = TTS.generate_speech(text)
@@ -40,35 +53,37 @@ def speak_text(text):
     ui_signals.show_subtitles.emit(text)
     ui_signals.change_to_talking.emit()
 
-    def play_and_cleanup():
+    # Wait for the line to finish so she never talks over herself
+    try:
         play_tts(audio_data)
-        # Use signals to safely update UI from the thread
+    finally:
         ui_signals.change_to_idle.emit()
         ui_signals.hide_subtitles.emit()
 
-    threading.Thread(target=play_and_cleanup, daemon=True).start()
-
-def process_ai_reaction(latest_event):
-    global PROCESSING
-    if PROCESSING:
-        return  # Prevent concurrent processing
-    PROCESSING = True
-    prompt = construct_prompt(latest_event)
+def react_to(event):
+    prompt = construct_prompt(event)
     #print("[PROMPT]\n", prompt)
     response = query_ai(prompt)
 
-    if response == None or response.lower() == "blank":
-        PROCESSING = False
+    if is_blank(response):
         print("[AI] No response.")
         return
 
     print("[AI]:", response)
     speak_text(response)
-    PROCESSING = False
+
+def reaction_loop():
+    while True:
+        event = REACTIONS.get()
+        try:
+            react_to(event)
+        except Exception as ex:
+            # One failed line shouldn't shut her up for the rest of the session
+            print(f"[red][AI] Failed to react: {escape(str(ex))}[/red]")
 
 
 # === Main Program ===
-def handle_exit(signal_received, frame):
+def handle_exit(signal_received=None, frame=None):
     print("[red]Exiting...[red]")
     # save_settings()
     try:
@@ -79,7 +94,7 @@ def handle_exit(signal_received, frame):
 
 def main():
     global LLM, TTS
-    set_ai_event_callback(process_ai_reaction)
+    set_ai_event_callback(REACTIONS.put)
     load_settings()
     conf = get_config()
     LLM = get_llm(conf.llm_service) # type: ignore
@@ -90,6 +105,7 @@ if __name__ == "__main__":
     try:
         signal.signal(signal.SIGINT, handle_exit)
         main()
+        threading.Thread(target=reaction_loop, daemon=True).start()
         threading.Thread(target=run_websocket_server, daemon=True).start()
         print("[bold green]Ready![/bold green]")
         run_gui()

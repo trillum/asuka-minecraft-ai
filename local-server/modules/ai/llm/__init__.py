@@ -1,6 +1,6 @@
 from modules.settings import get_config
 from modules.types import BasePromptInfo
-from modules.memory import memory, event_log
+from modules.memory import memory, event_log as all_events
 from modules.ai.base import BaseAI, LLM_REGISTRY
 from modules.memory import add_message
 
@@ -20,7 +20,10 @@ class BaseLLM(BaseAI):
 
 def infer_behavior(events):
     digging = any(e['event'] == 'block_break' for e in events)
-    fall_deaths = sum(1 for e in events if e.get('cause') == 'fall')
+    fall_deaths = sum(
+        1 for e in events
+        if e['event'] == 'player_death' and e['payload'].get('extra', {}).get('cause') == 'fall'
+    )
 
     behaviors = []
     if digging:
@@ -29,9 +32,20 @@ def infer_behavior(events):
         behaviors.append(f"died {fall_deaths} times to fall damage recently")
     return behaviors
 
+def get_day(event):
+    return event["payload"].get("day", 0)
+
+def events_up_to(event_data):
+    """The log ending at this event, since newer ones may have arrived already"""
+    for i in range(len(all_events) - 1, -1, -1):
+        if all_events[i] is event_data:
+            return all_events[:i + 1]
+    return [*all_events, event_data]
+
 def construct_prompt(event_data):
-    day = event_data.get("day", 0)
-    behaviors = infer_behavior(event_log)
+    event_log = events_up_to(event_data)
+    day = get_day(event_data)
+    behaviors = infer_behavior([e for e in event_log if get_day(e) == day])
     memory.update_memory(day, behaviors)
 
     player_state = "\n".join([f"- {e}" for e in event_log[-10:]])
