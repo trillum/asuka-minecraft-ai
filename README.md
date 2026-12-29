@@ -16,7 +16,7 @@ cd asuka-minecraft-ai/local-server
 pip install -r requirements.txt 
 python main.py
 ```
--# (read the requirements.txt, dont ever run pip install or npm install blindly.)
+(read the requirements.txt, dont ever run pip install or npm install blindly.)
 
 ### Option 2 — Prebuilt binary
 
