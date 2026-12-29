@@ -4,9 +4,9 @@ A Minecraft Asuka AI that is more or less like a ragebait ai, but whatever.
 
 ---
 
-## 🚀 Local Server Setup
+## Local Server Setup
 
-You have three ways to run the local server.
+You have two ways to run the local server.
 
 ### Option 1 — Clone and run
 
@@ -26,9 +26,9 @@ Download the latest release:
 
 ---
 
-## 🧩 Minecraft Mod Setup
+## Minecraft Mod Setup
 
-You also have three ways to install the mod.
+You also have two ways to install the mod.
 
 ### Option 1 — Clone and build
 
@@ -47,13 +47,12 @@ Download the compiled JAR from:
 
 ---
 
-## 🛠 Contributing
+## Contributing
 
-Feel free to contribute.
+Do whatever bro.
 
 A few basic rules:
 
 * Don’t break anything, got it?
-* Test (or else)
 
 Have fun building.
