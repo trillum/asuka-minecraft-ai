@@ -1,6 +1,6 @@
-# Asuka Minecraft AI
+# asuka minecraft ai thing
 
-A Minecraft Asuka AI that is more or less like a ragebait ai, but whatever.
+A minecraft AI that is more or less like a ragebait ai, but whatever.
 
 ---
 
